@@ -1,5 +1,5 @@
 const GOOGLE_CLIENT_ID = "PASTE_GOOGLE_CLIENT_ID_HERE";
-const APP_VERSION = "3";
+const APP_VERSION = "5";
 const API_ROOT = "";
 
 const defaultPeople = [
@@ -40,6 +40,10 @@ const defaultChats = [
 ];
 
 const appShell = document.querySelector(".app-shell");
+const loginScreen = document.querySelector("#loginScreen");
+const loginUserOneButton = document.querySelector("#loginUserOneButton");
+const loginUserTwoButton = document.querySelector("#loginUserTwoButton");
+const loginGoogleButton = document.querySelector("#loginGoogleButton");
 const chatList = document.querySelector("#chatList");
 const messages = document.querySelector("#messages");
 const activeAvatar = document.querySelector("#activeAvatar");
@@ -70,6 +74,8 @@ const googleButtonSlot = document.querySelector("#googleButtonSlot");
 const addDemoUserButton = document.querySelector("#addDemoUserButton");
 const userDialog = document.querySelector("#userDialog");
 const userForm = document.querySelector("#userForm");
+const closeUserDialogButton = document.querySelector("#closeUserDialogButton");
+const cancelUserDialogButton = document.querySelector("#cancelUserDialogButton");
 const demoUserName = document.querySelector("#demoUserName");
 const demoUserEmail = document.querySelector("#demoUserEmail");
 const demoUserPhoto = document.querySelector("#demoUserPhoto");
@@ -324,6 +330,7 @@ function renderCurrentUser() {
   signOutButton.style.display = currentUser ? "inline-grid" : "none";
   googleSignInButton.style.display = currentUser ? "none" : "inline-grid";
   chooseUserButton.textContent = currentUser ? "Switch user" : "Choose user";
+  document.body.classList.toggle("signed-out", !currentUser);
 }
 
 function renderPeopleList() {
@@ -440,7 +447,7 @@ function renderConversation() {
   activeAvatar.style.background = other.color;
   activeName.textContent = other.name;
   activeStatus.textContent = serverMode ? `online - ${other.email}` : `offline-ready - ${other.email}`;
-  pinButton.textContent = chat.pinned ? "★" : "☆";
+  pinButton.textContent = chat.pinned ? "UP" : "P";
 
   messages.innerHTML = "";
   chat.messages.forEach((message) => {
@@ -684,6 +691,20 @@ function showNotification(text) {
   }
 }
 
+function selectUserByIndex(index) {
+  const user = state.people[index];
+  if (!user) {
+    showAppNotice("User is not available.");
+    return;
+  }
+
+  currentUser = user;
+  activeChatId = "direct-main";
+  saveLocalState();
+  appShell.classList.add("chat-open");
+  render();
+}
+
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -693,15 +714,34 @@ function fileToDataUrl(file) {
   });
 }
 
+function loadImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = dataUrl;
+  });
+}
+
+async function compressImageFile(file) {
+  const originalDataUrl = await fileToDataUrl(file);
+  const image = await loadImage(originalDataUrl);
+  const maxSide = 1280;
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.72);
+}
+
 async function sendImage(file) {
   if (!file) return;
-  if (file.size > 900000) {
-    showAppNotice("Photo is large. Please choose a smaller photo.");
-    return;
-  }
 
   try {
-    const dataUrl = await fileToDataUrl(file);
+    showAppNotice("Preparing photo...");
+    const dataUrl = await compressImageFile(file);
     await addMessage({ type: "image", text: file.name, dataUrl });
   } catch {
     showAppNotice("Photo upload failed safely.");
@@ -822,14 +862,25 @@ googleSignInButton.addEventListener("click", () => {
   userDialog.showModal();
 });
 
+loginGoogleButton.addEventListener("click", () => {
+  googleSignInButton.click();
+});
+
+loginUserOneButton.addEventListener("click", () => selectUserByIndex(0));
+loginUserTwoButton.addEventListener("click", () => selectUserByIndex(1));
 chooseUserButton.addEventListener("click", () => userDialog.showModal());
 chooseUserPanelButton.addEventListener("click", () => userDialog.showModal());
 addDemoUserButton.addEventListener("click", () => userDialog.showModal());
 chatSearchButton.addEventListener("click", () => searchInput.focus());
 
+function closeUserDialog() {
+  userForm.reset();
+  userDialog.close();
+}
+
 userDialog.addEventListener("click", (event) => {
   if (event.target === userDialog) {
-    userDialog.close();
+    closeUserDialog();
   }
 });
 
@@ -837,11 +888,10 @@ userDialog.addEventListener("cancel", () => {
   userForm.reset();
 });
 
+closeUserDialogButton.addEventListener("click", closeUserDialog);
+cancelUserDialogButton.addEventListener("click", closeUserDialog);
+
 userForm.addEventListener("submit", (event) => {
-  if (event.submitter?.value === "cancel") {
-    userForm.reset();
-    return;
-  }
   event.preventDefault();
   const profile = {
     name: demoUserName.value,
@@ -855,8 +905,7 @@ userForm.addEventListener("submit", (event) => {
   }
 
   saveUser(normalizeUser(profile));
-  userForm.reset();
-  userDialog.close();
+  closeUserDialog();
 });
 
 signOutButton.addEventListener("click", () => {

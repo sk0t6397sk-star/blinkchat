@@ -7,24 +7,37 @@
   <title>BlinkChat</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+  <section class="login-screen" id="loginScreen" aria-label="BlinkChat login">
+    <div class="login-card">
+      <img class="login-logo" src="icon.svg" alt="" />
+      <h1>BlinkChat</h1>
+      <p>Choose one of the two users to start. Your login is saved for next time.</p>
+      <div class="login-actions">
+        <button class="send-button wide" id="loginUserOneButton" type="button">Continue as User One</button>
+        <button class="ghost-button wide" id="loginUserTwoButton" type="button">Continue as User Two</button>
+        <button class="google-button wide" id="loginGoogleButton" type="button">Login with Google</button>
+      </div>
+    </div>
+  </section>
+
   <main class="app-shell" aria-label="BlinkChat messaging app">
     <nav class="app-rail" aria-label="App navigation">
       <div class="rail-top">
         <button class="rail-button active" type="button" aria-label="Chats">
           <span class="rail-badge">2</span>
-          ☰
+          CH
         </button>
-        <button class="rail-button" type="button" aria-label="Calls">☎</button>
-        <button class="rail-button" type="button" aria-label="Status">◉</button>
-        <button class="rail-button" type="button" aria-label="Communities">◎</button>
+        <button class="rail-button" type="button" aria-label="Calls">CL</button>
+        <button class="rail-button" type="button" aria-label="Status">ST</button>
+        <button class="rail-button" type="button" aria-label="Communities">CM</button>
       </div>
       <div class="rail-bottom">
-        <button class="rail-button" id="notifyButton" type="button" aria-label="Notifications">🔔</button>
-        <button class="rail-button" id="themeButton" type="button" aria-label="Toggle theme" title="Theme">◐</button>
+        <button class="rail-button" id="notifyButton" type="button" aria-label="Notifications">NT</button>
+        <button class="rail-button" id="themeButton" type="button" aria-label="Toggle theme" title="Theme">TH</button>
         <div class="avatar small" id="railUserAvatar" aria-hidden="true">G</div>
       </div>
     </nav>
@@ -32,11 +45,11 @@
     <aside class="sidebar" aria-label="Conversations">
       <header class="brand-bar">
         <div class="brand-copy">
-          <h1>Chats</h1>
+          <h1>BlinkChat</h1>
           <p id="connectionStatus">Connecting...</p>
         </div>
-        <button class="tool-button" id="chooseUserButton" type="button" aria-label="Choose user" title="New chat">⊞</button>
-        <button class="tool-button" id="resetButton" type="button" aria-label="Reset demo chats" title="Reset">↻</button>
+        <button class="tool-button" id="chooseUserButton" type="button" aria-label="Choose user" title="New chat">+</button>
+        <button class="tool-button" id="resetButton" type="button" aria-label="Reset demo chats" title="Reset">R</button>
       </header>
 
       <section class="account-card" aria-label="Login">
@@ -79,43 +92,43 @@
 
     <section class="chat-panel" aria-label="Current conversation">
       <header class="chat-header">
-        <button class="back-button" id="backButton" type="button" aria-label="Back to chats">‹</button>
+        <button class="back-button" id="backButton" type="button" aria-label="Back to chats">&lt;</button>
         <div class="avatar large" id="activeAvatar" aria-hidden="true">A</div>
         <div class="chat-title">
           <h2 id="activeName">BlinkChat</h2>
           <p id="activeStatus">Select a chat</p>
         </div>
         <div class="header-actions" aria-label="Chat tools">
-          <button class="tool-button" id="chatSearchButton" type="button" aria-label="Search chat" title="Search">⌕</button>
-          <button class="tool-button" id="pinButton" type="button" aria-label="Pin chat" title="Pin">☆</button>
-          <button class="tool-button" id="exportButton" type="button" aria-label="Export chat" title="Export">⇩</button>
-          <button class="tool-button danger" id="clearChatButton" type="button" aria-label="Clear chat" title="Clear">⌫</button>
+          <button class="tool-button" id="chatSearchButton" type="button" aria-label="Search chat" title="Search">S</button>
+          <button class="tool-button" id="pinButton" type="button" aria-label="Pin chat" title="Pin">P</button>
+          <button class="tool-button" id="exportButton" type="button" aria-label="Export chat" title="Export">E</button>
+          <button class="tool-button danger" id="clearChatButton" type="button" aria-label="Clear chat" title="Clear">C</button>
         </div>
       </header>
 
       <div class="messages" id="messages" aria-live="polite"></div>
 
       <div class="attach-panel" id="attachPanel" aria-label="Attachment options">
-        <button type="button" id="cameraButton">📷 Camera</button>
-        <button type="button" id="galleryButton">🖼 Photo</button>
-        <button type="button" id="locationButton">📍 Location</button>
+        <button type="button" id="cameraButton">Camera</button>
+        <button type="button" id="galleryButton">Photo</button>
+        <button type="button" id="locationButton">Location</button>
       </div>
 
       <form class="composer" id="composer">
-        <button class="tool-button" id="attachButton" type="button" aria-label="Attach">＋</button>
+        <button class="tool-button" id="attachButton" type="button" aria-label="Attach">+</button>
         <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
         <input id="galleryInput" type="file" accept="image/*" hidden />
         <input id="messageInput" type="text" placeholder="Message" autocomplete="off" />
-        <button class="send-button" type="submit" aria-label="Send">➤</button>
+        <button class="send-button" type="submit" aria-label="Send">Send</button>
       </form>
     </section>
   </main>
 
   <dialog class="user-dialog" id="userDialog">
-    <form method="dialog" class="user-form" id="userForm">
+    <form class="user-form" id="userForm">
       <header>
         <h2>Choose / edit 2 users</h2>
-        <button class="tool-button" value="cancel" type="submit" aria-label="Close dialog">×</button>
+        <button class="tool-button" id="closeUserDialogButton" type="button" aria-label="Close dialog">x</button>
       </header>
       <label>
         Your name
@@ -130,12 +143,12 @@
         <input id="demoUserPhoto" type="url" placeholder="Optional" />
       </label>
       <menu>
-        <button class="ghost-button" value="cancel" type="submit">Cancel</button>
+        <button class="ghost-button" id="cancelUserDialogButton" type="button">Cancel</button>
         <button class="send-button" id="saveDemoUserButton" value="default" type="submit">Save user</button>
       </menu>
     </form>
   </dialog>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

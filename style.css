@@ -47,6 +47,62 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(37, 211, 102, 0.16), transparent 28rem),
+    var(--page);
+}
+
+body.signed-out .login-screen {
+  display: grid;
+}
+
+.login-card {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px;
+  background: var(--panel);
+  box-shadow: 0 24px 80px var(--shadow);
+  text-align: center;
+}
+
+.login-logo {
+  width: 82px;
+  height: 82px;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 34px;
+}
+
+.login-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.login-actions {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+
+.wide {
+  width: 100%;
+  border-radius: 8px;
+}
+
 button,
 input {
   font: inherit;
@@ -592,6 +648,11 @@ body[data-theme="light"] .message time {
   color: #ffffff;
   font-weight: 800;
   cursor: pointer;
+}
+
+.send-button.wide {
+  min-width: 0;
+  border-radius: 8px;
 }
 
 .empty-state {

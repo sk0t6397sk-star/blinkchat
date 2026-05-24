@@ -72,7 +72,10 @@ function sendJson(res, body, status = 200) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
-    "Access-Control-Allow-Origin": "*"
+    "Access-Control-Allow-Origin": "*",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(self), geolocation=(self), microphone=()"
   });
   res.end(JSON.stringify(body));
 }
@@ -82,7 +85,7 @@ function readJson(req) {
     let body = "";
     req.on("data", (chunk) => {
       body += chunk;
-      if (body.length > 1_500_000) {
+      if (body.length > 8_000_000) {
         reject(new Error("Request too large"));
         req.destroy();
       }
@@ -142,7 +145,10 @@ function serveFile(req, res) {
 
     res.writeHead(200, {
       "Content-Type": mimeTypes[path.extname(filePath)] || "application/octet-stream",
-      "Cache-Control": filePath.endsWith("index.html") ? "no-store" : "public, max-age=120"
+      "Cache-Control": filePath.endsWith("index.html") ? "no-store" : "public, max-age=120",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Permissions-Policy": "camera=(self), geolocation=(self), microphone=()"
     });
     res.end(data);
   });
