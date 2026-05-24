@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111b21" />
+  <title>BlinkChat</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css?v=4" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <main class="app-shell" aria-label="BlinkChat messaging app">
+    <nav class="app-rail" aria-label="App navigation">
+      <div class="rail-top">
+        <button class="rail-button active" type="button" aria-label="Chats">
+          <span class="rail-badge">2</span>
+          ☰
+        </button>
+        <button class="rail-button" type="button" aria-label="Calls">☎</button>
+        <button class="rail-button" type="button" aria-label="Status">◉</button>
+        <button class="rail-button" type="button" aria-label="Communities">◎</button>
+      </div>
+      <div class="rail-bottom">
+        <button class="rail-button" id="notifyButton" type="button" aria-label="Notifications">🔔</button>
+        <button class="rail-button" id="themeButton" type="button" aria-label="Toggle theme" title="Theme">◐</button>
+        <div class="avatar small" id="railUserAvatar" aria-hidden="true">G</div>
+      </div>
+    </nav>
+
+    <aside class="sidebar" aria-label="Conversations">
+      <header class="brand-bar">
+        <div class="brand-copy">
+          <h1>Chats</h1>
+          <p id="connectionStatus">Connecting...</p>
+        </div>
+        <button class="tool-button" id="chooseUserButton" type="button" aria-label="Choose user" title="New chat">⊞</button>
+        <button class="tool-button" id="resetButton" type="button" aria-label="Reset demo chats" title="Reset">↻</button>
+      </header>
+
+      <section class="account-card" aria-label="Login">
+        <div class="account-main">
+          <div class="avatar small" id="currentUserAvatar" aria-hidden="true">G</div>
+          <div>
+            <p class="account-name" id="currentUserName">Guest user</p>
+            <p class="account-email" id="currentUserEmail">Choose one of 2 users</p>
+          </div>
+        </div>
+        <div class="account-actions">
+          <button class="google-button" id="googleSignInButton" type="button">Login with Google</button>
+          <button class="ghost-button" id="chooseUserPanelButton" type="button">Choose user</button>
+          <button class="ghost-button" id="signOutButton" type="button">Logout</button>
+          <div id="googleButtonSlot"></div>
+        </div>
+      </section>
+
+      <label class="search-wrap" for="chatSearch">
+        <span aria-hidden="true">Search</span>
+        <input id="chatSearch" type="search" placeholder="Search or start chat" autocomplete="off" />
+      </label>
+
+      <section class="people-panel" aria-label="Users">
+        <div class="section-title">
+          <span>2 users</span>
+          <button class="ghost-button" id="addDemoUserButton" type="button">Edit users</button>
+        </div>
+        <div class="people-list" id="peopleList"></div>
+      </section>
+
+      <section class="status-strip" aria-label="Quick filters">
+        <button class="status-pill active" type="button">All</button>
+        <button class="status-pill" type="button">Unread</button>
+        <button class="status-pill" type="button">Favourites</button>
+      </section>
+
+      <div class="chat-list" id="chatList" role="list"></div>
+    </aside>
+
+    <section class="chat-panel" aria-label="Current conversation">
+      <header class="chat-header">
+        <button class="back-button" id="backButton" type="button" aria-label="Back to chats">‹</button>
+        <div class="avatar large" id="activeAvatar" aria-hidden="true">A</div>
+        <div class="chat-title">
+          <h2 id="activeName">BlinkChat</h2>
+          <p id="activeStatus">Select a chat</p>
+        </div>
+        <div class="header-actions" aria-label="Chat tools">
+          <button class="tool-button" id="chatSearchButton" type="button" aria-label="Search chat" title="Search">⌕</button>
+          <button class="tool-button" id="pinButton" type="button" aria-label="Pin chat" title="Pin">☆</button>
+          <button class="tool-button" id="exportButton" type="button" aria-label="Export chat" title="Export">⇩</button>
+          <button class="tool-button danger" id="clearChatButton" type="button" aria-label="Clear chat" title="Clear">⌫</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages" aria-live="polite"></div>
+
+      <div class="attach-panel" id="attachPanel" aria-label="Attachment options">
+        <button type="button" id="cameraButton">📷 Camera</button>
+        <button type="button" id="galleryButton">🖼 Photo</button>
+        <button type="button" id="locationButton">📍 Location</button>
+      </div>
+
+      <form class="composer" id="composer">
+        <button class="tool-button" id="attachButton" type="button" aria-label="Attach">＋</button>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+        <input id="galleryInput" type="file" accept="image/*" hidden />
+        <input id="messageInput" type="text" placeholder="Message" autocomplete="off" />
+        <button class="send-button" type="submit" aria-label="Send">➤</button>
+      </form>
+    </section>
+  </main>
+
+  <dialog class="user-dialog" id="userDialog">
+    <form method="dialog" class="user-form" id="userForm">
+      <header>
+        <h2>Choose / edit 2 users</h2>
+        <button class="tool-button" value="cancel" type="submit" aria-label="Close dialog">×</button>
+      </header>
+      <label>
+        Your name
+        <input id="demoUserName" type="text" placeholder="Example: Shree" required />
+      </label>
+      <label>
+        Your Gmail
+        <input id="demoUserEmail" type="email" placeholder="you@gmail.com" required />
+      </label>
+      <label>
+        Photo URL
+        <input id="demoUserPhoto" type="url" placeholder="Optional" />
+      </label>
+      <menu>
+        <button class="ghost-button" value="cancel" type="submit">Cancel</button>
+        <button class="send-button" id="saveDemoUserButton" value="default" type="submit">Save user</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>
